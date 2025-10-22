@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steps/mm Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: #333;
+            color: white;
+            padding: 24px 30px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        header p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: #fafafa;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #fafafa;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            color: #666;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .tab.active {
+            background: white;
+            color: #333;
+            border-bottom: 2px solid #333;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .calculator-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .calculator-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .main-calculator {
+            min-width: 0;
+        }
+
+        .sidebar {
+            min-width: 0;
+        }
+
+        @media (max-width: 968px) {
+            .sidebar {
+                order: 1;
+            }
+            .main-calculator {
+                order: 0;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #666;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .input-group > div {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 16px;
+            background: #f9f9f9;
+            border-left: 3px solid #333;
+            border-radius: 3px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .result-details {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .preset-info {
+            background: #fffef5;
+            border-left: 3px solid #d4a849;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 3px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-group input[type="radio"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .column {
+            min-width: 0;
+        }
+
+        .column h3 {
+            color: #333;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sidebar-box {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 3px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar-box h3 {
+            color: #333;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            margin-top: 0;
+        }
+
+        .speed-result {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 3px;
+            font-size: 0.9rem;
+        }
+
+        .speed-result .value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin: 5px 0;
+        }
+
+        .speed-result .label {
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            color: #999;
+            font-size: 0.8rem;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Steps/mm Calculator</h1>
+            <p>Calculate and calibrate motion control settings</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('calculator')">Calculator</button>
+            <button class="tab" onclick="switchTab('calibration')">Calibration</button>
+        </div>
+
+        <div id="calculator" class="tab-content active">
+            <div class="calculator-layout">
+                <div class="main-calculator">
+                    <div style="padding: 30px;">
+                        <div class="section">
+                            <h2>Preset Configurations</h2>
+                            <div class="form-group">
+                                <label for="preset">Select a Preset</label>
+                                <select id="preset" onchange="loadPreset()">
+                                    <option value="">-- Custom Configuration --</option>
+                                    <option value="preset1">NEMA 17 + 1/16 + TR8×8 Leadscrew</option>
+                                    <option value="preset2">NEMA 17 + 1/16 + TR8×4 Leadscrew</option>
+                                    <option value="preset3">NEMA 17 + 1/16 + TR8×2 Leadscrew</option>
+                                    <option value="preset4">NEMA 17 + 1/16 + GT2 20T (2mm pitch)</option>
+                                    <option value="preset5">NEMA 17 + 1/16 + GT3 20T (3mm pitch)</option>
+                                    <option value="preset6">NEMA 17 + 2000 PPR + TR8×8 Leadscrew</option>
+                                    <option value="preset7">NEMA 17 + 1/32 + GT2 20T (2mm pitch)</option>
+                                </select>
+                            </div>
+                            <div id="presetInfo" class="preset-info" style="display: none;">
+                                <strong>Preset Details:</strong> <span id="presetDetails"></span>
+                            </div>
+                        </div>
+
+                        <div class="section">
+                            <h2>Motor & Driver Settings</h2>
+                
+                <div class="form-group">
+                    <label>Input Type</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="inputType" value="fraction" checked onchange="toggleInputType()">
+                            Microstepping Fraction
+                        </label>
+                        <label>
+                            <input type="radio" name="inputType" value="pulses" onchange="toggleInputType()">
+                            Pulses per Revolution
+                        </label>
+                    </div>
+                </div>
+
+                <div id="fractionInputs">
+                    <div class="input-group">
+                        <div class="form-group">
+                            <label for="motorSteps">Motor Steps per Revolution</label>
+                            <input type="number" id="motorSteps" value="200" min="1">
+                            <div class="help-text">Typically 200 for 1.8° or 400 for 0.9° motors</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="microstepping">Microstepping</label>
+                            <select id="microstepping">
+                                <option value="1">Full Step (1/1)</option>
+                                <option value="2">Half Step (1/2)</option>
+                                <option value="4">Quarter Step (1/4)</option>
+                                <option value="8">1/8 Step</option>
+                                <option value="16" selected>1/16 Step</option>
+                                <option value="32">1/32 Step</option>
+                                <option value="64">1/64 Step</option>
+                                <option value="128">1/128 Step</option>
+                                <option value="256">1/256 Step</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pulsesInput" style="display: none;">
+                    <div class="form-group">
+                        <label for="pulsesPerRev">Pulses per Revolution</label>
+                        <input type="number" id="pulsesPerRev" value="2000" min="1">
+                        <div class="help-text">Total pulses for one complete revolution (motor steps × microstepping)</div>
+                    </div>
+                </div>
+                        </div>
+
+                        <div class="section">
+                            <h2>Mechanical Configuration</h2>
+                
+                <div class="form-group">
+                    <label>Mechanism Type</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="mechType" value="belt" checked onchange="toggleMechType()">
+                            Belt & Pulley
+                        </label>
+                        <label>
+                            <input type="radio" name="mechType" value="leadscrew" onchange="toggleMechType()">
+                            Leadscrew
+                        </label>
+                    </div>
+                </div>
+
+                <div id="beltInputs">
+                    <div class="input-group">
+                        <div class="form-group">
+                            <label for="beltPitch">Belt Pitch (mm)</label>
+                            <select id="beltPitch">
+                                <option value="2" selected>GT2 - 2mm</option>
+                                <option value="3">GT3 - 3mm</option>
+                                <option value="5">GT5 - 5mm</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pulleyTeeth">Pulley Teeth</label>
+                            <input type="number" id="pulleyTeeth" value="20" min="1">
+                        </div>
+                    </div>
+                    <div id="customBeltPitch" class="form-group" style="display: none;">
+                        <label for="customPitch">Custom Belt Pitch (mm)</label>
+                        <input type="number" id="customPitch" value="2" step="0.1" min="0.1">
+                    </div>
+                </div>
+
+                <div id="leadscrewInputs" style="display: none;">
+                    <div class="form-group">
+                        <label for="leadscrewType">Leadscrew Type</label>
+                        <select id="leadscrewType" onchange="updateLeadscrewLead()">
+                            <option value="8">TR8 (8mm diameter)</option>
+                            <option value="10">TR10 (10mm diameter)</option>
+                            <option value="12">TR12 (12mm diameter)</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="leadscrewLead">Lead (mm per revolution)</label>
+                        <select id="leadscrewLead">
+                            <option value="2">2mm (4 starts)</option>
+                            <option value="4">4mm (2 starts)</option>
+                            <option value="8" selected>8mm (1 start)</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    <div id="customLeadscrewLead" class="form-group" style="display: none;">
+                        <label for="customLead">Custom Lead (mm)</label>
+                        <input type="number" id="customLead" value="8" step="0.1" min="0.1">
+                    </div>
+                </div>
+
+                            <div class="form-group">
+                                <label for="gearRatio">Gear Ratio (optional)</label>
+                                <input type="number" id="gearRatio" value="1" step="0.01" min="0.01">
+                                <div class="help-text">Enter 1 for direct drive, or ratio like 3:1 as 3</div>
+                            </div>
+                        </div>
+
+                        <div id="calculatorResult" class="result">
+                            <h3>Result</h3>
+                            <div class="result-value"><span id="stepsPerMm">0</span> steps/mm</div>
+                            <div class="result-details" id="calculationDetails"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <div style="padding: 30px 30px 30px 0;">
+                        <div class="sidebar-box">
+                            <h3>Maximum Speed Calculator</h3>
+                            
+                            <div class="form-group">
+                                <label for="pulseHighTime">Pulse High Time (μs)</label>
+                                <input type="number" id="pulseHighTime" value="4" step="0.1" min="0.1">
+                                <div class="help-text">Min. high pulse duration</div>
+                            </div>
+                            
+                            <div class="speed-result">
+                                <div class="label">Max Steps/Second:</div>
+                                <div class="value"><span id="maxStepsPerSec">0</span> steps/s</div>
+                            </div>
+                            
+                            <div class="speed-result">
+                                <div class="label">Max Feed Rate:</div>
+                                <div class="value"><span id="maxSpeedMmMin">0</span> mm/min</div>
+                            </div>
+                            
+                            <div class="speed-result">
+                                <div class="label">Max Speed:</div>
+                                <div class="value"><span id="maxSpeedMSec">0</span> m/s</div>
+                            </div>
+                            
+                            <div class="help-text" style="margin-top: 10px;">
+                                Total pulse time = 2 × high time
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="calibration" class="tab-content">
+            <div style="padding: 30px;">
+                <div class="section">
+                <h2>Calibration Tool</h2>
+                <p style="margin-bottom: 20px; color: #666;">
+                    Fine-tune your steps/mm setting based on real-world measurements. 
+                    Command your machine to move a specific distance, measure the actual movement, 
+                    and calculate the corrected steps/mm value.
+                </p>
+
+                <div class="form-group">
+                    <label for="currentSteps">Current Steps/mm Setting</label>
+                    <input type="number" id="currentSteps" value="100" step="0.01" min="0.01">
+                    <div class="help-text">Your current firmware setting</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="commandedDistance">Commanded Distance (mm)</label>
+                    <input type="number" id="commandedDistance" value="100" step="0.1" min="0.1">
+                    <div class="help-text">The distance you told the machine to move</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="actualDistance">Actual Distance Measured (mm)</label>
+                    <input type="number" id="actualDistance" value="100" step="0.01" min="0.01">
+                    <div class="help-text">The distance you measured with a caliper or ruler</div>
+                </div>
+
+                <div id="calibrationResult" class="result">
+                    <h3>Corrected Setting</h3>
+                    <div class="result-value"><span id="correctedSteps">0</span> steps/mm</div>
+                    <div class="result-details" id="calibrationDetails"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>How to Calibrate</h2>
+                <ol style="padding-left: 20px; color: #666; line-height: 1.8;">
+                    <li>Mark a starting position on your machine (or use a ruler/caliper)</li>
+                    <li>Command the machine to move a known distance (e.g., 100mm)</li>
+                    <li>Measure the actual distance moved with a caliper or ruler</li>
+                    <li>Enter the values above and calculate the corrected steps/mm</li>
+                    <li>Update your firmware with the new value and test again</li>
+                    <li>Repeat if necessary for higher accuracy</li>
+                </ol>
+            </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Steps/mm Calculator | 3D printers and CNC machines</p>
+        </footer>
+    </div>
+
+    <script>
+        // Preset configurations loaded from JSON
+        let presets = {};
+
+        // Load presets from JSON file
+        async function loadPresetsFromJSON() {
+            try {
+                const response = await fetch('presets.json');
+                const data = await response.json();
+                
+                // Convert array to object with id as key
+                data.presets.forEach(preset => {
+                    presets[preset.id] = preset;
+                });
+                
+                // Populate preset dropdown
+                populatePresetDropdown();
+            } catch (error) {
+                console.error('Error loading presets:', error);
+                // Fall back to empty presets if file can't be loaded
+            }
+        }
+
+        function populatePresetDropdown() {
+            const presetSelect = document.getElementById('preset');
+            
+            // Clear existing options except the first one
+            while (presetSelect.options.length > 1) {
+                presetSelect.remove(1);
+            }
+            
+            // Add presets from loaded data
+            Object.keys(presets).forEach(key => {
+                const preset = presets[key];
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = preset.name;
+                presetSelect.appendChild(option);
+            });
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPresetsFromJSON();
+            setupAutoCalculation();
+            // Run initial calculation with default values
+            calculate();
+            calculateMaxSpeed();
+        });
+
+        function setupAutoCalculation() {
+            // Add event listeners to all calculator inputs for auto-calculation
+            const calculatorInputs = [
+                'motorSteps', 'microstepping', 'pulsesPerRev', 
+                'beltPitch', 'pulleyTeeth', 'customPitch',
+                'leadscrewLead', 'customLead', 'gearRatio'
+            ];
+            
+            calculatorInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', calculate);
+                    element.addEventListener('change', calculate);
+                }
+            });
+
+            // Add listeners to radio buttons
+            document.querySelectorAll('input[name="inputType"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    toggleInputType();
+                    calculate();
+                });
+            });
+
+            document.querySelectorAll('input[name="mechType"]').forEach(radio => {
+                radio.addEventListener('change', () => {
+                    toggleMechType();
+                    calculate();
+                });
+            });
+
+            // Add event listeners to calibration inputs for auto-calculation
+            const calibrationInputs = ['currentSteps', 'commandedDistance', 'actualDistance'];
+            calibrationInputs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', calibrate);
+                }
+            });
+
+            // Add event listener for pulse timing
+            const pulseHighTime = document.getElementById('pulseHighTime');
+            if (pulseHighTime) {
+                pulseHighTime.addEventListener('input', calculateMaxSpeed);
+            }
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function toggleInputType() {
+            const inputType = document.querySelector('input[name="inputType"]:checked').value;
+            const fractionInputs = document.getElementById('fractionInputs');
+            const pulsesInput = document.getElementById('pulsesInput');
+
+            if (inputType === 'fraction') {
+                fractionInputs.style.display = 'block';
+                pulsesInput.style.display = 'none';
+            } else {
+                fractionInputs.style.display = 'none';
+                pulsesInput.style.display = 'block';
+            }
+        }
+
+        function toggleMechType() {
+            const mechType = document.querySelector('input[name="mechType"]:checked').value;
+            const beltInputs = document.getElementById('beltInputs');
+            const leadscrewInputs = document.getElementById('leadscrewInputs');
+
+            if (mechType === 'belt') {
+                beltInputs.style.display = 'block';
+                leadscrewInputs.style.display = 'none';
+            } else {
+                beltInputs.style.display = 'none';
+                leadscrewInputs.style.display = 'block';
+            }
+        }
+
+        function loadPreset() {
+            const presetSelect = document.getElementById('preset');
+            const presetKey = presetSelect.value;
+            const presetInfo = document.getElementById('presetInfo');
+            const presetDetails = document.getElementById('presetDetails');
+
+            if (!presetKey) {
+                presetInfo.style.display = 'none';
+                calculate(); // Run calculation even when clearing preset
+                return;
+            }
+
+            const preset = presets[presetKey];
+            presetInfo.style.display = 'block';
+            presetDetails.textContent = preset.description;
+
+            // Set input type
+            if (preset.usePulses) {
+                document.querySelector('input[name="inputType"][value="pulses"]').checked = true;
+                toggleInputType();
+                document.getElementById('pulsesPerRev').value = preset.pulsesPerRev;
+            } else {
+                document.querySelector('input[name="inputType"][value="fraction"]').checked = true;
+                toggleInputType();
+                document.getElementById('motorSteps').value = preset.motorSteps;
+                document.getElementById('microstepping').value = preset.microstepping;
+            }
+
+            // Set mechanism type
+            document.querySelector(`input[name="mechType"][value="${preset.mechType}"]`).checked = true;
+            toggleMechType();
+
+            // Set mechanism-specific values
+            if (preset.mechType === 'belt') {
+                document.getElementById('beltPitch').value = preset.beltPitch;
+                document.getElementById('pulleyTeeth').value = preset.pulleyTeeth;
+            } else {
+                document.getElementById('leadscrewLead').value = preset.leadscrewLead;
+            }
+
+            // Set gear ratio
+            document.getElementById('gearRatio').value = preset.gearRatio || 1;
+
+            // Automatically calculate after loading preset
+            calculate();
+        }
+
+        document.getElementById('beltPitch').addEventListener('change', function() {
+            const customPitchDiv = document.getElementById('customBeltPitch');
+            if (this.value === 'custom') {
+                customPitchDiv.style.display = 'block';
+            } else {
+                customPitchDiv.style.display = 'none';
+            }
+        });
+
+        document.getElementById('leadscrewLead').addEventListener('change', function() {
+            const customLeadDiv = document.getElementById('customLeadscrewLead');
+            if (this.value === 'custom') {
+                customLeadDiv.style.display = 'block';
+            } else {
+                customLeadDiv.style.display = 'none';
+            }
+        });
+
+        function updateLeadscrewLead() {
+            // This function can be expanded to auto-suggest leads based on screw type
+        }
+
+        function calculate() {
+            // Validate inputs first
+            const gearRatio = parseFloat(document.getElementById('gearRatio').value);
+            if (!gearRatio || gearRatio <= 0) {
+                document.getElementById('calculatorResult').classList.remove('show');
+                return;
+            }
+
+            // Get pulses per revolution
+            let pulsesPerRev;
+            const inputType = document.querySelector('input[name="inputType"]:checked').value;
+            
+            if (inputType === 'fraction') {
+                const motorSteps = parseFloat(document.getElementById('motorSteps').value);
+                const microstepping = parseFloat(document.getElementById('microstepping').value);
+                if (!motorSteps || !microstepping || motorSteps <= 0 || microstepping <= 0) {
+                    document.getElementById('calculatorResult').classList.remove('show');
+                    return;
+                }
+                pulsesPerRev = motorSteps * microstepping;
+            } else {
+                pulsesPerRev = parseFloat(document.getElementById('pulsesPerRev').value);
+                if (!pulsesPerRev || pulsesPerRev <= 0) {
+                    document.getElementById('calculatorResult').classList.remove('show');
+                    return;
+                }
+            }
+
+            // Get mechanism type and calculate distance per revolution
+            const mechType = document.querySelector('input[name="mechType"]:checked').value;
+            let distancePerRev;
+            let mechanismInfo;
+
+            if (mechType === 'belt') {
+                let beltPitch = document.getElementById('beltPitch').value;
+                if (beltPitch === 'custom') {
+                    beltPitch = parseFloat(document.getElementById('customPitch').value);
+                } else {
+                    beltPitch = parseFloat(beltPitch);
+                }
+                const pulleyTeeth = parseFloat(document.getElementById('pulleyTeeth').value);
+                
+                if (!beltPitch || !pulleyTeeth || beltPitch <= 0 || pulleyTeeth <= 0) {
+                    document.getElementById('calculatorResult').classList.remove('show');
+                    return;
+                }
+                
+                distancePerRev = beltPitch * pulleyTeeth;
+                mechanismInfo = `${pulleyTeeth} teeth × ${beltPitch}mm pitch = ${distancePerRev}mm per revolution`;
+            } else {
+                let leadscrewLead = document.getElementById('leadscrewLead').value;
+                if (leadscrewLead === 'custom') {
+                    leadscrewLead = parseFloat(document.getElementById('customLead').value);
+                } else {
+                    leadscrewLead = parseFloat(leadscrewLead);
+                }
+                
+                if (!leadscrewLead || leadscrewLead <= 0) {
+                    document.getElementById('calculatorResult').classList.remove('show');
+                    return;
+                }
+                
+                distancePerRev = leadscrewLead;
+                mechanismInfo = `${leadscrewLead}mm lead`;
+            }
+
+            // Calculate steps per mm
+            const stepsPerMm = (pulsesPerRev * gearRatio) / distancePerRev;
+
+            // Display result
+            document.getElementById('stepsPerMm').textContent = stepsPerMm.toFixed(4);
+            
+            let details = `<strong>Calculation:</strong><br>`;
+            details += `Pulses per revolution: ${pulsesPerRev}<br>`;
+            details += `Mechanism: ${mechanismInfo}<br>`;
+            details += `Gear ratio: ${gearRatio}:1<br>`;
+            details += `Formula: (${pulsesPerRev} × ${gearRatio}) ÷ ${distancePerRev.toFixed(2)} = ${stepsPerMm.toFixed(4)} steps/mm`;
+            
+            document.getElementById('calculationDetails').innerHTML = details;
+            document.getElementById('calculatorResult').classList.add('show');
+
+            // Calculate max speed after calculating steps/mm
+            calculateMaxSpeed();
+        }
+
+        function calculateMaxSpeed() {
+            const pulseHighTime = parseFloat(document.getElementById('pulseHighTime').value);
+            
+            if (!pulseHighTime || pulseHighTime <= 0) {
+                document.getElementById('maxStepsPerSec').textContent = '0';
+                document.getElementById('maxSpeedMmMin').textContent = '0';
+                document.getElementById('maxSpeedMSec').textContent = '0';
+                return;
+            }
+
+            // Total pulse time = 2 * high time (high + low)
+            const totalPulseTime = pulseHighTime * 2; // in microseconds
+            
+            // Maximum steps per second = 1,000,000 / total pulse time
+            const maxStepsPerSec = 1000000 / totalPulseTime;
+            
+            document.getElementById('maxStepsPerSec').textContent = maxStepsPerSec.toFixed(0);
+
+            // Calculate max speed only if we have a valid steps/mm
+            const stepsPerMmText = document.getElementById('stepsPerMm').textContent;
+            const stepsPerMm = parseFloat(stepsPerMmText);
+            
+            if (stepsPerMm && stepsPerMm > 0) {
+                // mm/s = steps/s ÷ steps/mm
+                const maxSpeedMmSec = maxStepsPerSec / stepsPerMm;
+                
+                // mm/min = mm/s × 60
+                const maxSpeedMmMin = maxSpeedMmSec * 60;
+                
+                // m/s = mm/s ÷ 1000
+                const maxSpeedMSec = maxSpeedMmSec / 1000;
+                
+                document.getElementById('maxSpeedMmMin').textContent = maxSpeedMmMin.toFixed(1);
+                document.getElementById('maxSpeedMSec').textContent = maxSpeedMSec.toFixed(3);
+            } else {
+                document.getElementById('maxSpeedMmMin').textContent = 'N/A';
+                document.getElementById('maxSpeedMSec').textContent = 'N/A';
+            }
+        }
+
+        function calibrate() {
+            const currentSteps = parseFloat(document.getElementById('currentSteps').value);
+            const commandedDistance = parseFloat(document.getElementById('commandedDistance').value);
+            const actualDistance = parseFloat(document.getElementById('actualDistance').value);
+
+            // Validate inputs
+            if (!currentSteps || !commandedDistance || !actualDistance || 
+                currentSteps <= 0 || commandedDistance <= 0 || actualDistance <= 0) {
+                document.getElementById('calibrationResult').classList.remove('show');
+                return;
+            }
+
+            // Calculate corrected steps/mm
+            const correctedSteps = (currentSteps * commandedDistance) / actualDistance;
+
+            // Calculate error percentage
+            const errorPercent = ((actualDistance - commandedDistance) / commandedDistance * 100).toFixed(2);
+            const errorDirection = actualDistance > commandedDistance ? 'over' : 'under';
+
+            // Display result
+            document.getElementById('correctedSteps').textContent = correctedSteps.toFixed(4);
+            
+            let details = `<strong>Analysis:</strong><br>`;
+            details += `Current setting: ${currentSteps} steps/mm<br>`;
+            details += `Commanded: ${commandedDistance}mm, Actual: ${actualDistance}mm<br>`;
+            details += `Error: ${Math.abs(errorPercent)}% (${errorDirection}-travel)<br>`;
+            details += `Formula: (${currentSteps} × ${commandedDistance}) ÷ ${actualDistance} = ${correctedSteps.toFixed(4)} steps/mm<br><br>`;
+            details += `<strong>Update your firmware with: ${correctedSteps.toFixed(4)}</strong>`;
+            
+            document.getElementById('calibrationDetails').innerHTML = details;
+            document.getElementById('calibrationResult').classList.add('show');
+        }
+    </script>
+</body>
+</html>

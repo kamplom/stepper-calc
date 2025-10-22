@@ -1,0 +1,24 @@
+{
+  "presets": [
+    {
+      "id": "preset1",
+      "name": "2000 PPR + TR8×8 Leadscrew",
+      "description": "Using pulses per revolution directly",
+      "pulsesPerRev": 2000,
+      "mechType": "leadscrew",
+      "leadscrewLead": 8,
+      "gearRatio": 1,
+      "usePulses": true
+    },
+    {
+      "id": "preset2",
+      "name": "800 PPR + TR8×8 Leadscrew",
+      "description": "Using pulses per revolution directly",
+      "pulsesPerRev": 800,
+      "mechType": "leadscrew",
+      "leadscrewLead": 8,
+      "gearRatio": 1,
+      "usePulses": true
+    }
+  ]
+}
